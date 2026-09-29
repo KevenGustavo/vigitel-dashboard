@@ -6,7 +6,7 @@
     <!-- Área principal -->
     <div class="flex flex-1 flex-col overflow-hidden">
       <!-- Header com Logo e Filtros -->
-      <header class="z-10">
+      <header class="z-40">
         <AppHeader />
       </header>
 

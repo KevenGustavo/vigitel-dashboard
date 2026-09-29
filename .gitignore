@@ -29,3 +29,5 @@ src/web/node_modules/
 src/web/dist/
 src/web/.vite/
 .env.local
+
+docs/

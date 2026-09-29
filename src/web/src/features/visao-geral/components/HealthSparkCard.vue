@@ -111,20 +111,48 @@
       </div>
     </div>
 
-    <!-- Base: Mini-Sparkline ECharts -->
-    <div class="h-9 sm:h-10 xl:h-11 2xl:h-12 w-full relative">
-      <div v-if="isLoading" class="w-full h-full bg-stone-200/60 animate-pulse rounded"></div>
-      <div v-else-if="!isAvailable" class="w-full h-full flex flex-col items-center justify-center text-[10px] text-stone-400 bg-stone-50/80 rounded border border-dashed border-stone-200 px-2 text-center">
+    <!-- Base: Evolução Histórica (Prevalência vs. Tempo) -->
+    <div class="mt-1 pt-1.5 border-t border-border/60 flex flex-col">
+      <div v-if="isLoading" class="h-14 w-full bg-stone-200/60 animate-pulse rounded"></div>
+      <div v-else-if="!isAvailable" class="h-14 w-full flex flex-col items-center justify-center text-[10px] text-stone-400 bg-stone-50/80 rounded border border-dashed border-stone-200 px-2 text-center">
         <span class="font-medium text-stone-500">Coleta iniciada em 2016</span>
         <span class="text-[9px] text-stone-400">Variável ausente no questionário anterior</span>
       </div>
-      <v-chart
-        v-else-if="sparklineData.length >= 2"
-        :option="sparklineOption"
-        autoresize
-        class="w-full h-full"
-      />
-      <div v-else class="w-full h-full flex items-center justify-center text-[10px] text-text-muted">
+      <template v-else-if="sparklineData.length >= 2">
+        <!-- Indicador superior: Prevalência (%) e amplitude do período -->
+        <div class="flex items-center justify-between text-[9px] text-stone-500 font-medium mb-0.5 select-none leading-none">
+          <span class="flex items-center gap-1 font-sans">
+            <span class="w-1.5 h-1.5 rounded-full shrink-0" :style="{ backgroundColor: colorHex }"></span>
+            <span class="text-stone-600 font-semibold">Prevalência (%)</span>
+          </span>
+          <span class="font-mono text-stone-400 text-[8.5px]" :title="`Faixa observada no período: de ${sparklineStats.min}% a ${sparklineStats.max}%`">
+            {{ sparklineStats.min }}% – {{ sparklineStats.max }}%
+          </span>
+        </div>
+
+        <!-- Área do Gráfico Sparkline -->
+        <div class="h-9 sm:h-10 w-full relative">
+          <v-chart
+            :option="sparklineOption"
+            autoresize
+            class="w-full h-full"
+          />
+        </div>
+
+        <!-- Régua temporal inferior com anos inicial e final -->
+        <div class="flex items-center justify-between text-[9px] text-stone-400 font-mono mt-0.5 pt-0.5 border-t border-stone-200/60 select-none leading-none">
+          <span class="font-semibold text-stone-500" :title="`Ano inicial da série: ${sparklineData[0].ano}`">
+            {{ sparklineData[0].ano }}
+          </span>
+          <span class="text-[8px] sm:text-[8.5px] text-stone-500 uppercase tracking-wider font-sans font-medium">
+            Evolução Temporal
+          </span>
+          <span class="font-semibold text-stone-500" :title="`Ano final da série: ${sparklineData[sparklineData.length - 1].ano}`">
+            {{ sparklineData[sparklineData.length - 1].ano }}
+          </span>
+        </div>
+      </template>
+      <div v-else class="h-14 w-full flex items-center justify-center text-[10px] text-text-muted">
         Série histórica insuficiente
       </div>
     </div>
@@ -250,6 +278,17 @@ const sparklineData = computed(() => {
     .sort((a, b) => a.ano - b.ano)
 })
 
+// Calcula estatísticas de amplitude do Eixo Y (mínimo e máximo observados)
+const sparklineStats = computed(() => {
+  const items = sparklineData.value
+  if (!items || items.length < 2) return { min: '0.0', max: '0.0' }
+  const vals = items.map(d => Number(d[props.dataKey]))
+  return {
+    min: Math.min(...vals).toFixed(1),
+    max: Math.max(...vals).toFixed(1)
+  }
+})
+
 // Constrói a opção compacta do ECharts Sparkline
 const sparklineOption = computed(() => {
   const items = sparklineData.value
@@ -262,10 +301,10 @@ const sparklineOption = computed(() => {
 
   return {
     grid: {
-      top: 3,
-      bottom: 3,
-      left: 0,
-      right: 0
+      top: 4,
+      bottom: 4,
+      left: 2,
+      right: 2
     },
     xAxis: {
       type: 'category',
@@ -293,7 +332,10 @@ const sparklineOption = computed(() => {
       formatter: (params) => {
         if (!params || !params.length) return ''
         const p = params[0]
-        return `<span style="color:#A8A29E">${p.name}:</span> <b>${Number(p.value).toFixed(1)}%</b>`
+        return `<div style="font-size:10px; line-height:1.35">` +
+          `<span style="color:#A8A29E">Ano:</span> <b>${p.name}</b><br/>` +
+          `<span style="color:#A8A29E">Prevalência:</span> <b style="color:${hex}">${Number(p.value).toFixed(1)}%</b>` +
+          `</div>`
       }
     },
     series: [
