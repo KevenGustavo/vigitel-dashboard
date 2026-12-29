@@ -325,5 +325,6 @@ Os microdados utilizados são de domínio público, fornecidos pelo **Ministéri
 
 <p align="center">
   <b>Desenvolvido como Trabalho de Conclusão de Curso (TCC) para Engenharia da Computação.</b><br/>
-  <i>Engenharia de Dados • Engenharia de Software •  Ciência de Dados • Vigilância em Saúde Pública</i>
+  <i>Engenharia de Dados • Engenharia de Software • Ciência de Dados • Vigilância em Saúde Pública</i><br/>
+  <a href="https://kevengustavo.github.io/#work">Portfolio</a> • <a href="https://www.linkedin.com/in/keven-gomes">LinkedIn</a> • <a href="https://github.com/KevenGustavo">GitHub</a>
 </p>
